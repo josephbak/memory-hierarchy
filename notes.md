@@ -10,3 +10,16 @@
 - My prediction (tiled slower) was wrong. Hypothesis: ikj sweeps all of B (256 KiB) per C row,
   more than L1; tiled works on 80 KiB (a_buf 32 + b_buf 32 + c_buf 16), which fits in L1.
 - To test: check L1 size (sysctl), then sweep TILE/CHUNK past it.
+
+## Stage 2b: TILE/CHUNK sweep (best of 5, 3 passes, stable order)
+| TILE/CHUNK | working set | bytes | time |
+|---|---|---|---|
+| 64/128 | 80 KiB | 2 MiB | 0.39 ms |
+| 64/256 | 144 KiB | 2 MiB | 0.39 ms |
+| 32/64 | 20 KiB | 4 MiB | 0.46 ms |
+| 128/128 | 192 KiB | 1 MiB | 0.53 ms |
+| 128/256 | 320 KiB | 1 MiB | 0.56 ms |
+- REJECTED: "fits in L1 → fast". CHUNK 128 vs 256 identical despite crossing 128 KiB.
+- Open: why TILE 128 is slower despite the fewest bytes. Next: split copy vs kernel time.
+- Single runs swing up to ~2×; trust only orderings stable across passes.
+- Lesson: zsh `echo ===` triggers equals-expansion; quote it.
