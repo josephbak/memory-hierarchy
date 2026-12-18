@@ -59,6 +59,20 @@ void kernel_ikj_acc(const std::vector<float>& a, const std::vector<float>& b,
     }
 }
 
+// c (m×n) += a (m×k) @ b (k×n); caller zeroes c; a, b, c must not overlap
+inline void kernel_ikj_acc(const float* __restrict a, const float* __restrict b,
+                           float* __restrict c,
+                           std::size_t m, std::size_t k, std::size_t n) {
+    for (std::size_t i = 0; i < m; ++i) {
+        for (std::size_t p = 0; p < k; ++p) {
+            const float a_ip = a[i * k + p];
+            for (std::size_t j = 0; j < n; ++j) {
+                c[i * n + j] += a_ip * b[p * n + j];
+            }
+        }
+    }
+}
+
 inline double checksum(const std::vector<float>& C){
     double tmp = 0;
     for (float v: C) tmp += v;

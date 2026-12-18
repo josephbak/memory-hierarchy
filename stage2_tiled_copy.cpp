@@ -32,7 +32,8 @@ void matmul_tiled_copy(const std::vector<float>& A, const std::vector<float>& B,
                                 b_buf.begin() + p * TILE);       // dest: row p of b_buf
                 }
                 bytes_loaded += sizeof(float) * (a_buf.size() + b_buf.size());
-                kernel_ikj_acc(a_buf, b_buf, c_buf, TILE, CHUNK, TILE);
+                // kernel_ikj_acc(a_buf, b_buf, c_buf, TILE, CHUNK, TILE);
+                kernel_ikj_acc(a_buf.data(), b_buf.data(), c_buf.data(), TILE, CHUNK, TILE);
             }
             // write c_buf → C  (TILE rows, each TILE floats, row stride N)
             for (std::size_t r = 0; r < TILE; ++r) {

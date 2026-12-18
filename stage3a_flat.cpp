@@ -46,7 +46,8 @@ void matmul_flat(const std::vector<float>& A, const std::vector<float>& B,
             // new tile starts: zero c_buf
             std::fill(c_buf.begin(), c_buf.end(), 0.0f);
         }
-        kernel_ikj_acc(a_buf, b_buf, c_buf, TILE, CHUNK, TILE);
+        // kernel_ikj_acc(a_buf, b_buf, c_buf, TILE, CHUNK, TILE);
+        kernel_ikj_acc(a_buf.data(), b_buf.data(), c_buf.data(), TILE, CHUNK, TILE);
         if (step.kc == K - CHUNK) {
             // write c_buf → C  (TILE rows, each TILE floats, row stride N)
             for (std::size_t r = 0; r < TILE; ++r) {
