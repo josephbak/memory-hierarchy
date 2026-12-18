@@ -2,20 +2,6 @@
 #include <vector>
 #include <algorithm>
 #include "common.h"
-    
-// c (m×n) += a (m×k) @ b (k×n); caller zeroes c
-void kernel_ikj_acc(const std::vector<float>& a, const std::vector<float>& b,
-                    std::vector<float>& c,
-                    std::size_t m, std::size_t k, std::size_t n) {
-    for (std::size_t i = 0; i < m; ++i) {
-        for (std::size_t p = 0; p < k; ++p) {
-            const float a_ip = a[i * k + p];
-            for (std::size_t j = 0; j < n; ++j) {
-                c[i * n + j] += a_ip * b[p * n + j];
-            }
-        }
-    }
-}
 
 template <std::size_t TILE, std::size_t CHUNK>
 void matmul_tiled_copy(const std::vector<float>& A, const std::vector<float>& B,

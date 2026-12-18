@@ -28,10 +28,6 @@ void matmul_flat(const std::vector<float>& A, const std::vector<float>& B,
 
     for (std::size_t s = 0; s < NUM_STEPS; ++s){
         Step step = step_coords(s);
-        if (step.kc == 0) {
-            // new tile starts: zero c_buf
-            std::fill(c_buf.begin(), c_buf.end(), 0.0f);
-        }
         // copy A piece → a_buf  (TILE rows, each CHUNK floats, row stride K)
         for (std::size_t r = 0; r < TILE; ++r) {
             std::copy_n(A.begin() + (step.ti + r) * K + step.kc,   // source: A row ti+r, column kc
@@ -45,8 +41,12 @@ void matmul_flat(const std::vector<float>& A, const std::vector<float>& B,
                         b_buf.begin() + p * TILE);       // dest: row p of b_buf
         }
         bytes_loaded += sizeof(float) * (a_buf.size() + b_buf.size());
-        kernel_ikj_acc(a_buf, b_buf, c_buf, TILE, CHUNK, TILE);
 
+        if (step.kc == 0) {
+            // new tile starts: zero c_buf
+            std::fill(c_buf.begin(), c_buf.end(), 0.0f);
+        }
+        kernel_ikj_acc(a_buf, b_buf, c_buf, TILE, CHUNK, TILE);
         if (step.kc == K - CHUNK) {
             // write c_buf → C  (TILE rows, each TILE floats, row stride N)
             for (std::size_t r = 0; r < TILE; ++r) {

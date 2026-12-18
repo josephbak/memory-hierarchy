@@ -6,21 +6,6 @@
 constexpr std::size_t TILE = 64, CHUNK = 128;
 static_assert(M % TILE == 0 && N % TILE == 0 && K % CHUNK == 0);
 
-
-// c (m×n) += a (m×k) @ b (k×n); caller zeroes c
-void kernel_ikj_acc(const std::vector<float>& a, const std::vector<float>& b,
-                    std::vector<float>& c,
-                    std::size_t m, std::size_t k, std::size_t n) {
-    for (std::size_t i = 0; i < m; ++i) {
-        for (std::size_t p = 0; p < k; ++p) {
-            const float a_ip = a[i * k + p];
-            for (std::size_t j = 0; j < n; ++j) {
-                c[i * n + j] += a_ip * b[p * n + j];
-            }
-        }
-    }
-}
-
 void matmul_tiled_copy(const std::vector<float>& A, const std::vector<float>& B,
                         std::vector<float>& C, std::size_t& bytes_loaded) {
 
